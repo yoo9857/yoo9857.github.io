@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조선 후기 한국사 모의고사</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4e9c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="조선 모의고사">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#1d2433;--sub:#5b6577;--line:#cdd4df;--main:#1f4e9c;--done:#2f7d4f;--bad:#c62828;--ok:#2e7d32;--warn:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:18px;line-height:1.6}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+#app{max-width:1100px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+#start{margin:auto;width:100%;max-width:560px;padding:28px;text-align:center}
+#start h1{margin:0 0 6px;font-size:26px}
+#start p{margin:4px 0;color:var(--sub)}
+.modes{display:flex;gap:12px;margin:22px 0 10px;flex-wrap:wrap}
+.modes button{flex:1;min-width:200px;padding:16px 10px;border:2px solid var(--main);background:#fff;color:var(--main);border-radius:10px;font-weight:700}
+.modes button small{display:block;font-weight:400;color:var(--sub);font-size:14px}
+.modes button.sel{background:var(--main);color:#fff}
+.modes button.sel small{color:#dbe6fa}
+.big{padding:14px 26px;border:0;border-radius:10px;background:var(--main);color:#fff;font-weight:700;font-size:20px}
+.big.sec{background:#fff;color:var(--main);border:2px solid var(--main)}
+#head{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:var(--main);color:#fff;border-radius:10px 10px 0 0;gap:10px}
+#head .t{font-weight:700;font-size:20px}
+#head .mode{white-space:nowrap;font-size:14px;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;margin-left:8px}
+#timer{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#timer.red{color:#ff8a80;animation:b 1s infinite}
+@keyframes b{50%{opacity:.55}}
+#body{display:flex;gap:12px;margin:12px 0;flex:1}
+#qbox{flex:1;padding:22px;min-width:0}
+#side{width:250px;padding:14px;align-self:flex-start}
+#side h3{margin:0 0 8px;font-size:16px}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#pad button{height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-weight:700;position:relative;color:var(--ink)}
+#pad button.done{background:var(--done);color:#fff;border-color:var(--done)}
+#pad button.cur{outline:3px solid #f5a623;outline-offset:1px}
+#pad button.flag::after{content:"★";position:absolute;top:-6px;right:-2px;color:#f5a623;font-size:14px}
+#pad button.ok{background:var(--ok);color:#fff}
+#pad button.no{background:var(--bad);color:#fff}
+.legend{margin-top:10px;font-size:14px;color:var(--sub)}
+.qmeta{color:var(--sub);font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.flagbtn{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 10px;font-size:14px}
+.flagbtn.on{background:var(--warn);border-color:#f5a623}
+#qtext{font-size:24px;font-weight:700;margin:8px 0 18px;line-height:1.55}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:20px;color:var(--ink)}
+.opt .n{font-weight:700;color:var(--main);min-width:28px}
+.opt.sel{border-color:var(--main);background:#e8f0fd}
+.opt.ok{border-color:var(--ok);background:#e6f4e7}
+.opt.no{border-color:var(--bad);background:#fdeaea}
+.opt:disabled{cursor:default}
+input.ans{font:inherit;font-size:22px;padding:6px 10px;border:2px solid var(--main);border-radius:8px;width:100%;max-width:420px}
+input.inl{width:180px;max-width:60%;margin:0 4px}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--warn);font-size:17px}
+.fb.ok{background:#e6f4e7}.fb.no{background:#fdeaea}
+.checkbtn{margin-left:8px;padding:8px 16px;border:0;border-radius:8px;background:var(--main);color:#fff}
+#foot{display:flex;justify-content:space-between;gap:10px;padding:10px 18px}
+#foot button{padding:12px 24px;border-radius:10px;border:2px solid var(--main);background:#fff;color:var(--main);font-weight:700}
+#foot button:disabled{opacity:.4;cursor:default}
+#foot #submit{background:var(--bad);border-color:var(--bad);color:#fff}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:#fff;border-radius:12px;padding:24px;max-width:380px;width:90%;text-align:center}
+#modal .box p{font-size:20px;font-weight:700;margin:0 0 18px}
+#modal .box button{margin:0 6px;padding:10px 22px;border-radius:8px;border:2px solid var(--main);background:#fff;color:var(--main);font-weight:700}
+#modal .box button.y{background:var(--main);color:#fff}
+#result{padding:24px}
+#result .score{font-size:56px;font-weight:700;line-height:1.1}
+#result .pf{display:inline-block;padding:4px 16px;border-radius:20px;color:#fff;font-weight:700;margin:6px 0 12px}
+#result table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0 16px}
+#result th,#result td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.wrong{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:16px}
+.wrong.right{border-left-color:var(--ok)}
+.wrong b.q{display:block;margin-bottom:4px}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:760px){
+ body{font-size:17px}
+ #app{padding:6px}
+ #body{flex-direction:column}
+ #side{width:100%;order:2}
+ #qbox{padding:14px}
+ #qtext{font-size:20px}
+ .opt{font-size:18px}
+ #head .t{font-size:15px;display:block} #head .mode{margin-left:0}
+ #timer{font-size:22px}
+ #pad{grid-template-columns:repeat(10,1fr)}
+ #pad button{height:36px;font-size:14px;padding:0;min-width:0}
+ #pad{gap:4px}
+ #foot button{padding:12px 12px;min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <section id="start" class="card">
+  <h1>조선 후기 한국사 모의고사</h1>
+  <p>20문제 · 제한 시간 20분 · 60점 이상 합격</p>
+  <p>객관식 8 · 단답형 6 · 빈칸 6 (문제당 5점)</p>
+  <div class="modes">
+   <button id="mReal" class="sel">실전 모드<small>시간 재고, 제출 후 채점</small></button>
+   <button id="mPrac">연습 모드<small>고르는 즉시 정답 확인</small></button>
+  </div>
+  <button class="big" id="go">시험 시작</button>
+  <div style="margin-top:14px"><button class="big sec" id="noteBtn">오답노트 (0문제)</button></div>
+  <div id="noteList" class="legend" style="margin-top:8px"></div>
+  <div style="margin-top:10px"><button class="flagbtn" id="clearNotes">기록 지우기</button></div>
+  <div id="resumeBox" class="hidden" style="margin-top:14px"><button class="big sec" id="resume">풀던 시험 이어서 풀기</button></div>
+ </section>
+
+ <section id="exam" class="hidden" style="flex:1;display:flex;flex-direction:column">
+  <div id="head"><div><span class="t">조선 후기 한국사 모의고사</span><span class="mode" id="modeTag"></span></div><div id="timer">20:00</div></div>
+  <div id="body">
+   <div id="qbox" class="card"></div>
+   <aside id="side" class="card"><h3>답안 표기란</h3><div id="pad"></div>
+    <div class="legend" id="legend"></div></aside>
+  </div>
+  <div id="foot" class="card"><button id="prev">이전</button><button id="next">다음</button><button id="submit">답안 제출</button></div>
+ </section>
+
+ <section id="result" class="card hidden"></section>
+</div>
+<div id="modal" class="hidden"><div class="box"><p id="mtext"></p><button id="mno">아니요</button><button class="y" id="myes">제출</button></div></div>
+
+<script>
+const QUESTIONS = [{"번호": 1, "유형": "객관식", "단원": "영조", "문제": "영조가 탕평 정책을 널리 알리려고 성균관 입구에 세운 비석은?", "보기": ["척화비", "탕평비", "광개토대왕릉비", "북한산 순수비", "중원 고구려비"], "정답": 2, "허용 답": [], "해설": "영조는 1742년 성균관 입구에 탕평비를 세워 붕당 정치의 폐해를 경계했다.", "근거 쪽": 1}, {"번호": 2, "유형": "객관식", "단원": "정조", "문제": "정조의 정책으로 옳지 않은 것은?", "보기": ["규장각 설치", "장용영 설치", "수원 화성 축조", "균역법 실시", "신해통공 실시"], "정답": 4, "허용 답": [], "해설": "균역법(1750)은 영조 때 실시되었다. 나머지는 모두 정조의 정책이다.", "근거 쪽": 1}, {"번호": 3, "유형": "객관식", "단원": "숙종", "문제": "기사환국(1689)의 결과로 옳은 것은?", "보기": ["서인이 다시 정권을 잡았다", "남인이 집권하고 송시열이 죽었다", "노론과 소론이 처음 갈라졌다", "탕평비가 세워졌다", "규장각이 설치되었다"], "정답": 2, "허용 답": [], "해설": "기사환국으로 서인이 밀려나고 남인이 집권했으며 송시열이 죽었다.", "근거 쪽": 1}, {"번호": 4, "유형": "객관식", "단원": "수취 체제", "문제": "대동법에 대한 설명으로 옳은 것은?", "보기": ["인조 때 처음 실시되었다", "토지 1결당 쌀 12두를 거두었다", "군포를 1필로 줄였다", "전세를 1결당 4~6두로 고정하였다", "비변사가 관리하였다"], "정답": 2, "허용 답": [], "해설": "대동법은 공납을 토지 1결당 쌀 12두로 거두게 했고 선혜청이 관리했다.", "근거 쪽": 3}, {"번호": 5, "유형": "객관식", "단원": "세도 정치", "문제": "홍경래의 난(1811)에 대한 설명으로 옳은 것은?", "보기": ["철종 때 진주에서 일어났다", "평안도 지역 차별에 반발해 일어났다", "삼정이정청 설치로 이어졌다", "백낙신의 수탈이 원인이었다", "안핵사로 박규수가 파견되었다"], "정답": 2, "허용 답": [], "해설": "홍경래의 난은 순조 때 평안도(서북) 지역 차별과 세도 정치의 수탈에 반발해 일어났다.", "근거 쪽": 2}, {"번호": 6, "유형": "객관식", "단원": "수취 체제", "문제": "균역법 실시로 줄어든 재정을 보충한 방법이 아닌 것은?", "보기": ["결작 징수", "선무군관포 징수", "어장세 · 염세 징수", "선박세 징수", "대동법 실시"], "정답": 5, "허용 답": [], "해설": "대동법은 공납 개혁으로 균역법의 보충책이 아니다.", "근거 쪽": 3}, {"번호": 7, "유형": "객관식", "단원": "세도 정치", "문제": "세도 정치 시기의 모습으로 옳지 않은 것은?", "보기": ["안동 김씨 · 풍양 조씨가 권력을 잡았다", "비변사가 권력의 중심이 되었다", "과거 시험이 문란해졌다", "매관매직이 널리 퍼졌다", "탕평책으로 붕당 간 균형을 맞췄다"], "정답": 5, "허용 답": [], "해설": "탕평책은 영조 · 정조 때의 정책이다. 세도 정치기에는 소수 가문이 권력을 독점했다.", "근거 쪽": 2}, {"번호": 8, "유형": "객관식", "단원": "실학", "문제": "『북학의』를 쓰고 재물을 우물에 비유해 절약보다 소비를 강조한 실학자는?", "보기": ["유형원", "이익", "정약용", "박지원", "박제가"], "정답": 5, "허용 답": [], "해설": "박제가는 『북학의』에서 재물을 우물에 비유하며 적절한 소비가 생산을 자극한다고 했다.", "근거 쪽": 4}, {"번호": 9, "유형": "단답형", "단원": "수취 체제", "문제": "광해군 때 경기도에서 처음 실시된 공납 개혁 법은?", "보기": [], "정답": "대동법", "허용 답": ["대동법", "대동"], "해설": "광해군 때(1608) 경기도에서 시작해 숙종 때(1708) 전국으로 확대되었다.", "근거 쪽": 3}, {"번호": 10, "유형": "단답형", "단원": "수취 체제", "문제": "군포 부담을 1년에 2필에서 1필로 줄인 영조 때의 법은?", "보기": [], "정답": "균역법", "허용 답": ["균역법", "균역"], "해설": "영조는 1750년 균역법을 실시해 군포를 1필로 줄였다.", "근거 쪽": 3}, {"번호": 11, "유형": "단답형", "단원": "정조", "문제": "정조가 설치한 왕실 도서관이자 학술 · 정책 연구 기관은?", "보기": [], "정답": "규장각", "허용 답": ["규장각"], "해설": "정조는 1776년 규장각을 설치하고 서얼 출신 검서관을 등용했다.", "근거 쪽": 1}, {"번호": 12, "유형": "단답형", "단원": "세도 정치", "문제": "1862년 진주에서 백낙신의 수탈에 맞서 일어난 봉기는?", "보기": [], "정답": "임술 농민 봉기(진주 농민 봉기)", "허용 답": ["임술 농민 봉기", "진주 농민 봉기", "임술농민봉기", "진주농민봉기", "임술민란", "진주민란", "임술 농민 항쟁", "진주 농민 항쟁"], "해설": "조정은 안핵사 박규수를 보내고 삼정이정청을 설치했다.", "근거 쪽": 2}, {"번호": 13, "유형": "단답형", "단원": "실학", "문제": "『목민심서』 · 『경세유표』 · 『흠흠신서』를 쓴 실학자는?", "보기": [], "정답": "정약용", "허용 답": ["정약용", "다산 정약용", "다산"], "해설": "정약용은 여전론을 주장하고 거중기를 설계했다.", "근거 쪽": 4}, {"번호": 14, "유형": "단답형", "단원": "국학", "문제": "1861년 김정호가 만든 전국 지도는?", "보기": [], "정답": "대동여지도", "허용 답": ["대동여지도"], "해설": "대동여지도는 목판으로 만들어 여러 장을 찍어 낼 수 있었다.", "근거 쪽": 4}, {"번호": 15, "유형": "빈칸", "단원": "예송", "문제": "효종이 죽은 뒤 자의 대비의 상복 기간을 두고 일어난 1659년의 예송은 (     ) 예송이다.", "보기": [], "정답": "기해", "허용 답": ["기해", "기해예송"], "해설": "기해예송에서는 서인의 1년설이 채택되었다.", "근거 쪽": 1}, {"번호": 16, "유형": "빈칸", "단원": "정조", "문제": "정조는 1791년 (     )을 실시해 육의전을 제외한 시전 상인의 금난전권을 없앴다.", "보기": [], "정답": "신해통공", "허용 답": ["신해통공", "신해통공을"], "해설": "신해통공으로 일반 상인의 자유로운 상업 활동이 늘었다.", "근거 쪽": 1}, {"번호": 17, "유형": "빈칸", "단원": "세도 정치", "문제": "전정 · 군정 · (     )을 합쳐 삼정이라 한다.", "보기": [], "정답": "환곡", "허용 답": ["환곡", "환자"], "해설": "환곡은 본래 빈민 구제였으나 세도 정치기에 고리대처럼 변했다.", "근거 쪽": 2}, {"번호": 18, "유형": "빈칸", "단원": "상업", "문제": "개성을 근거지로 인삼을 재배 · 판매하며 성장한 상인은 (     )이다.", "보기": [], "정답": "송상", "허용 답": ["송상", "개성상인"], "해설": "송상은 전국에 송방이라는 지점을 두었다.", "근거 쪽": 3}, {"번호": 19, "유형": "빈칸", "단원": "국학", "문제": "유득공은 『(     )』에서 발해와 신라를 남북국이라 불렀다.", "보기": [], "정답": "발해고", "허용 답": ["발해고"], "해설": "발해를 우리 역사로 적극적으로 다루었다.", "근거 쪽": 4}, {"번호": 20, "유형": "빈칸", "단원": "실학", "문제": "이익은 『성호사설』에서 영업전의 매매를 금지하자는 (     )론을 주장했다.", "보기": [], "정답": "한전", "허용 답": ["한전", "한전론"], "해설": "한전론은 최소한의 토지(영업전)를 지키게 하자는 주장이다.", "근거 쪽": 4}];
+const LIMIT = 20*60, PASS = 60, KEY = "joseon-cbt-v1";
+const $ = id => document.getElementById(id);
+let S = null, tick = null, pickMode = "real";
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ return null; } }
+function clear(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+const NKEY="joseon-cbt-notes-v1";
+function loadNotes(){ try{ return JSON.parse(localStorage.getItem(NKEY)||"{}")||{}; }catch(e){ return {}; } }
+function saveNotes(n){ try{ localStorage.setItem(NKEY, JSON.stringify(n)); }catch(e){} }
+function norm(s){ return String(s).toLowerCase().replace(/[\s『』「」()\[\]·.,~'"]/g,""); }
+function isCorrect(q, a){
+  if(a===null||a===undefined||a==="") return false;
+  if(q.유형==="객관식") return a===q.정답;
+  const n = norm(a);
+  return [q.정답].concat(q["허용 답"]).some(x => norm(x)===n);
+}
+function answered(i){ const a=S.ans[i]; return a!==null && a!=="" && a!==undefined; }
+
+function newState(mode, only, note){
+  const idxs = only || QUESTIONS.map((_,i)=>i);
+  return {mode, order: idxs, ans: idxs.map(()=>null), flag: idxs.map(()=>false), checked: idxs.map(()=>false),
+          note:!!note, rec:(!only||!!note), cur:0, start:Date.now(), end: mode==="real" ? Date.now()+LIMIT*1000 : 0, done:false};
+}
+function Q(i){ return QUESTIONS[S.order[i]]; }
+function N(){ return S.order.length; }
+
+function show(which){ ["start","exam","result"].forEach(k=>$(k).classList.toggle("hidden",k!==which)); }
+
+function begin(){
+  show("exam");
+  $("modeTag").textContent = S.note ? "오답노트 연습" : S.mode==="real" ? "실전 모드" : "연습 모드";
+  $("timer").classList.toggle("hidden", S.mode!=="real");
+  $("legend").textContent = S.mode==="real" ? "초록: 푼 문제 · 주황 테두리: 지금 문제 · ★ 표시한 문제" : "초록: 맞음 · 빨강: 틀림 · ★ 표시한 문제";
+  clearInterval(tick);
+  if(S.mode==="real"){ tick=setInterval(onTick,250); onTick(); }
+  if(!S.done) render();
+}
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function onTick(){
+  const left = Math.max(0, Math.ceil((S.end-Date.now())/1000));
+  const t=$("timer"); t.textContent=fmt(left); t.classList.toggle("red", left<=300);
+  if(left<=0 && !S.done) finish();
+}
+
+function render(){
+  const q=Q(S.cur), i=S.cur, box=$("qbox");
+  box.innerHTML="";
+  const meta=document.createElement("div"); meta.className="qmeta";
+  const l=document.createElement("span"); l.textContent=`문제 ${i+1} / ${N()}  [${q.유형} · ${q.단원}]`;
+  const fb=document.createElement("button"); fb.className="flagbtn"+(S.flag[i]?" on":""); fb.textContent=S.flag[i]?"★ 표시함":"☆ 다시 볼래요";
+  fb.onclick=()=>{S.flag[i]=!S.flag[i]; save(); render();};
+  meta.append(l,fb); box.append(meta);
+  if(S.note){ const n=loadNotes()[S.order[i]]; if(n){ const w=document.createElement("div"); w.className="qmeta"; w.style.color="var(--bad)"; w.textContent=`이 문제는 지금까지 ${n.wrong}번 틀렸어요 · 연속 정답 ${n.streak} / 2 (2번 연달아 맞히면 오답노트에서 빠져요)`; box.append(w); } }
+
+  const locked = S.mode==="practice" && S.checked[i];
+  const qt=document.createElement("div"); qt.id="qtext"; box.append(qt);
+
+  if(q.유형==="객관식"){
+    qt.textContent=q.문제;
+    q.보기.forEach((o,k)=>{
+      const b=document.createElement("button"); b.className="opt"; b.disabled=locked;
+      b.innerHTML='<span class="n"></span><span class="t"></span>';
+      b.children[0].textContent="①②③④⑤"[k]; b.children[1].textContent=o;
+      if(S.ans[i]===k+1) b.classList.add("sel");
+      if(locked){ if(k+1===q.정답) b.classList.add("ok"); else if(S.ans[i]===k+1) b.classList.add("no"); }
+      b.onclick=()=>choose(k+1);
+      box.append(b);
+    });
+  } else if(q.유형==="빈칸"){
+    const parts=q.문제.split(/\(\s+\)/);
+    parts.forEach((p,k)=>{
+      qt.append(document.createTextNode(p));
+      if(k<parts.length-1){ qt.append(mkInput(i,true,locked)); }
+    });
+    if(S.mode==="practice" && !locked) qt.append(mkCheck());
+  } else {
+    qt.textContent=q.문제;
+    const w=document.createElement("div"); w.append(mkInput(i,false,locked));
+    if(S.mode==="practice" && !locked) w.append(mkCheck());
+    box.append(w);
+  }
+  if(locked){
+    const ok=isCorrect(q,S.ans[i]); const d=document.createElement("div"); d.className="fb "+(ok?"ok":"no");
+    const ans=q.유형==="객관식" ? "①②③④⑤"[q.정답-1]+" "+q.보기[q.정답-1] : q.정답;
+    d.textContent=(ok?"정답이에요! ":"틀렸어요. ")+"정답: "+ans+" — "+q.해설+" (근거 p."+q["근거 쪽"]+")";
+    box.append(d);
+  }
+  $("prev").disabled = i===0; $("next").disabled = i===N()-1;
+  renderPad();
+  if(q.유형!=="객관식" && !locked){ const inp=box.querySelector("input"); if(inp && matchMedia("(min-width:761px)").matches) inp.focus(); }
+}
+function mkInput(i,inl,locked){
+  const el=document.createElement("input"); el.type="text"; el.className="ans"+(inl?" inl":""); el.autocomplete="off";
+  el.placeholder = inl ? "" : "답을 입력하세요"; el.value=S.ans[i]||""; el.disabled=locked;
+  el.oninput=()=>{ S.ans[i]=el.value.trim()===""?null:el.value; save(); renderPad(); };
+  el.onkeydown=e=>{ if(e.key==="Enter" && S.mode==="practice") checkNow(); };
+  return el;
+}
+function mkCheck(){ const b=document.createElement("button"); b.className="checkbtn"; b.textContent="정답 확인"; b.onclick=checkNow; return b; }
+function checkNow(){ if(!answered(S.cur)) return; S.checked[S.cur]=true; save(); render(); }
+function choose(n){
+  if(S.mode==="practice" && S.checked[S.cur]) return;
+  S.ans[S.cur]=n;
+  if(S.mode==="practice") S.checked[S.cur]=true;
+  save(); render();
+}
+function renderPad(){
+  const pad=$("pad"); pad.innerHTML="";
+  for(let i=0;i<N();i++){
+    const b=document.createElement("button"); b.textContent=S.order[i]+1;
+    if(S.mode==="real"){ if(answered(i)) b.classList.add("done"); }
+    else if(S.checked[i]){ b.classList.add(isCorrect(Q(i),S.ans[i])?"ok":"no"); }
+    else if(answered(i)) b.classList.add("done");
+    if(i===S.cur) b.classList.add("cur");
+    if(S.flag[i]) b.classList.add("flag");
+    b.setAttribute("aria-label",`${S.order[i]+1}번 문제`+(answered(i)?" (푼 문제)":""));
+    b.onclick=()=>go(i); pad.append(b);
+  }
+}
+function go(i){ if(i<0||i>=N()) return; S.cur=i; save(); render(); window.scrollTo(0,0); }
+
+function ask(text, yes, yl, nl){
+  $("mtext").textContent=text; $("myes").textContent=yl||"제출"; $("mno").textContent=nl||"아니요"; $("modal").classList.remove("hidden");
+  $("myes").onclick=()=>{ $("modal").classList.add("hidden"); yes(); };
+  $("mno").onclick=()=>$("modal").classList.add("hidden");
+}
+function submitAsk(){
+  let n=0; for(let i=0;i<N();i++) if(!answered(i)) n++;
+  ask(`안 푼 문제 ${n}개 — 제출할까요?`, finish);
+}
+function finish(){
+  if(S.done) return; S.done=true; clearInterval(tick); clear(); $("modal").classList.add("hidden");
+  const R=$("result"); R.innerHTML=""; show("result");
+  const removed=[]; let recorded=false;
+  const secs=Math.round((Date.now()-S.start)/1000); const total=N(); let right=0; const byType={}, byUnit={}, wrong=[];
+  for(let i=0;i<total;i++){
+    const q=Q(i), ok=isCorrect(q,S.ans[i]); if(ok) right++;
+    for(const [m,k] of [[byType,q.유형],[byUnit,q.단원]]){ (m[k]=m[k]||[0,0])[1]++; if(ok) m[k][0]++; }
+    if(!ok) wrong.push(i);
+  }
+  if(S.rec){
+    const notes=loadNotes();
+    for(let i=0;i<total;i++){
+      const id=S.order[i], ok=!wrong.includes(i);
+      if(!ok){ const n=notes[id]||{wrong:0,streak:0}; n.wrong++; n.streak=0; notes[id]=n; }
+      else if(S.note && notes[id]){ notes[id].streak++; if(notes[id].streak>=2){ delete notes[id]; removed.push(id+1); } }
+    }
+    saveNotes(notes); recorded=true;
+  }
+  const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e;};
+  R.append(el("h2","", S.mode==="real"?"시험 결과":"연습 결과"));
+  const score=Math.round(right*100/total);
+  if(S.mode==="real"){
+    R.append(el("div","score",score+"점"));
+    const pf=el("div","pf", score>=PASS?"합격":"불합격"); pf.style.background=score>=PASS?"var(--ok)":"var(--bad)"; R.append(pf);
+    R.append(el("div","",`${total}문제 중 ${right}개 정답 (합격 기준 ${PASS}점 이상)`));
+    R.append(el("div","",`걸린 시간 ${fmt(secs)} (제한 20:00)`));
+  } else {
+    R.append(el("div","score",score+"점")); R.append(el("div","",`${total}문제 중 ${right}개 정답 · 걸린 시간 ${fmt(secs)}`)); R.append(el("div","","연습 모드라 합격 판정은 없어요."));
+  }
+  for(const [title,m] of [["유형별 정답률",byType],["단원별 정답률",byUnit]]){
+    R.append(el("h3","",title)); const t=el("table");
+    for(const k in m){ const r=t.insertRow(); r.insertCell().textContent=k; r.insertCell().textContent=`${m[k][0]} / ${m[k][1]}`; r.insertCell().textContent=Math.round(m[k][0]*100/m[k][1])+"%"; }
+    R.append(t);
+  }
+  if(recorded){ const nn=Object.keys(loadNotes()).length;
+    R.append(el("p","",S.note ? `오답노트 기록: ${removed.length?`${removed.join(", ")}번이 2번 연달아 맞혀서 빠졌어요. `:""}지금 오답노트에는 ${nn}문제가 남아 있어요.` : `틀린 문제(안 푼 문제 포함)를 오답노트에 쌓았어요. 지금 오답노트는 ${nn}문제예요.`)); }
+  R.append(el("h3","",`문제별 결과 (맞은 문제 ${right}개 · 틀린 문제 ${wrong.length}개)`));
+  for(let i=0;i<total;i++){
+    const q=Q(i), ok=isCorrect(q,S.ans[i]), d=el("div","wrong"+(ok?" right":"")); d.append(el("b","q",`${S.order[i]+1}번 [${ok?"정답":"오답"}] ${q.문제}`));
+    const mine = !answered(i) ? "(안 풀었어요)" : q.유형==="객관식" ? "①②③④⑤"[S.ans[i]-1]+" "+q.보기[S.ans[i]-1] : S.ans[i];
+    const cor = q.유형==="객관식" ? "①②③④⑤"[q.정답-1]+" "+q.보기[q.정답-1] : q.정답;
+    d.append(el("div","","내 답: "+mine)); d.append(el("div","","정답: "+cor)); d.append(el("div","","해설: "+q.해설)); d.append(el("div","","근거: 교재 p."+q["근거 쪽"]));
+    R.append(d);
+  }
+  const bt=el("div","rbtns"); const a=el("button","big","다시 풀기"), b=el("button","big sec","틀린 문제만 다시 풀기"), c=el("button","big sec","처음 화면");
+  const mode=S.mode, only=wrong.map(i=>S.order[i]), wasNote=S.note;
+  a.onclick=()=>{S=newState(mode); save(); begin();};
+  b.onclick=()=>{ if(!only.length) return; S=newState("practice",only,wasNote); save(); begin(); };
+  c.onclick=()=>{ show("start"); checkResume(); };
+  bt.append(a,b,c); R.append(bt); window.scrollTo(0,0);
+}
+
+$("prev").onclick=()=>go(S.cur-1);
+$("next").onclick=()=>go(S.cur+1);
+$("submit").onclick=submitAsk;
+document.addEventListener("keydown",e=>{
+  if($("exam").classList.contains("hidden") || !$("modal").classList.contains("hidden")) return;
+  const typing = e.target.tagName==="INPUT";
+  if(e.key==="ArrowLeft" && !typing){ go(S.cur-1); e.preventDefault(); }
+  else if(e.key==="ArrowRight" && !typing){ go(S.cur+1); e.preventDefault(); }
+  else if(!typing && /^[1-5]$/.test(e.key) && Q(S.cur).유형==="객관식"){ choose(+e.key); }
+});
+$("mReal").onclick=()=>{pickMode="real";$("mReal").classList.add("sel");$("mPrac").classList.remove("sel");};
+$("mPrac").onclick=()=>{pickMode="practice";$("mPrac").classList.add("sel");$("mReal").classList.remove("sel");};
+$("go").onclick=()=>{ S=newState(pickMode); save(); begin(); };
+function refreshNotes(){
+  const n=loadNotes(), ids=Object.keys(n).map(Number).sort((a,b)=>a-b);
+  $("noteBtn").textContent=`오답노트 (${ids.length}문제)`; $("noteBtn").disabled=!ids.length; $("noteBtn").style.opacity=ids.length?1:.45;
+  $("noteList").textContent=ids.length ? ids.map(i=>`${i+1}번 ${n[i].wrong}회`).join(" · ") : "아직 오답이 없어요. 시험을 풀고 제출하면 틀린 문제가 여기에 쌓여요.";
+  $("clearNotes").disabled=!ids.length;
+}
+$("noteBtn").onclick=()=>{ const ids=Object.keys(loadNotes()).map(Number).sort((a,b)=>a-b); if(!ids.length) return; S=newState("practice",ids,true); save(); begin(); };
+$("clearNotes").onclick=()=>ask("오답노트 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.", ()=>{ saveNotes({}); refreshNotes(); }, "지우기", "취소");
+function checkResume(){
+  refreshNotes();
+  const s=load(); const ok = s && !s.done && s.order && s.order.length && (s.mode!=="real" || s.end>Date.now());
+  $("resumeBox").classList.toggle("hidden", !ok);
+  $("resume").onclick=()=>{ S=load(); begin(); };
+}
+checkResume();
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>
